@@ -2,3 +2,9 @@
 data/
 
 Creds
+
+logs/
+.venv/
+target/
+dbt_packages/
+.env
