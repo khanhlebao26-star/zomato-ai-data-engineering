@@ -8,3 +8,6 @@ logs/
 target/
 dbt_packages/
 .env
+
+__pycache__/
+*.py[cod]

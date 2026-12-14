@@ -35,9 +35,19 @@ with DAG (
         autocommit=True,
     )
     
-    dbt_build_code = BashOperator(
-        task_id="dbt_build_code",
-        bash_command=f"{DBT} build --project-dir {DBT_PROJECT} --profiles-dir {DBT_PROFILES}",
+    dbt_build_core = BashOperator(
+        task_id="dbt_build_core",
+        bash_command=f"{DBT} build --exclude tag:ai --project-dir {DBT_PROJECT} --profiles-dir {DBT_PROFILES}",
     )
     
-    reload_raw >> dbt_build_code
+    enrich_reviews = BashOperator(
+        task_id="enrich_reviews",
+        bash_command=f"python /opt/airflow/ai/enrich_reviews.py",
+    )
+    
+    dbt_build_ai = BashOperator(
+        task_id="dbt_build_ai",
+        bash_command=f"{DBT} build --select tag:ai --project-dir {DBT_PROJECT} --profiles-dir {DBT_PROFILES}"
+    )
+    
+    reload_raw >> dbt_build_core >> enrich_reviews >> dbt_build_ai
